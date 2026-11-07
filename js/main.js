@@ -460,6 +460,12 @@ function renderQuestion() {
     card.appendChild(makeOptionsGrid(q.options, (val, btn) => handleAnswer(q, val, btn)));
   } else if (q.type === "sentence_build") {
     card.appendChild(makeSentenceMeaning(q.prompt));
+    if (q.tip) {
+      const tip = document.createElement("div");
+      tip.className = "build-tip";
+      tip.textContent = `💡 ${q.tip}`;
+      card.appendChild(tip);
+    }
     renderSentenceBuild(card, q);
   }
 
@@ -629,11 +635,11 @@ function handleAnswer(question, value, sourceEl) {
     sourceEl.classList.add(correct ? "correct" : "wrong");
     sourceEl.disabled = true;
   } else if (question.type === "sentence_build") {
-    // 칸마다 맞은 칸은 초록, 틀린 칸은 빨강으로 표시한다.
+    // 칸마다 맞은 칸은 초록, 틀린 칸은 빨강으로 표시한다. 다른 정답 순서로 맞혔으면 모두 초록.
     const card = el("quiz-card");
     card.querySelectorAll(".build-slot").forEach((slot, i) => {
       slot.disabled = true;
-      slot.classList.add(value[i] === question.answer[i] ? "correct" : "wrong");
+      slot.classList.add(correct || value[i] === question.answer[i] ? "correct" : "wrong");
     });
     card.querySelectorAll(".build-card").forEach((btn) => (btn.disabled = true));
     sourceEl.disabled = true;

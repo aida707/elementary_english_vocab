@@ -150,19 +150,29 @@ window.VocabApp = window.VocabApp || {};
     return picked;
   }
 
+  // always·often·sometimes 같은 빈도 부사는 자리를 헷갈리기 쉬워서, 문장에 있으면 자리 힌트를 보여 준다.
+  const FREQUENCY_ADVERBS = ["always", "usually", "often", "sometimes", "never"];
+  const FREQUENCY_TIP =
+    "always·usually·often·sometimes·never 같은 말은 보통 동사 앞에 와요. am·is·are나 can·will이 있으면 그 뒤에 와요.";
+
   // 2) 단어 카드로 문장 만들기: 한글 뜻을 보고, 영어 문장의 모든 빈칸을 카드로 순서대로 채운다.
+  // "It snows here sometimes."처럼 예문 데이터에 적어 둔 다른 순서도 정답으로 인정한다.
   function buildSentenceBuild(word, pool) {
-    const { en, ko } = SENTENCES.get(word.id).build;
+    const { en, ko, alts = [] } = SENTENCES.get(word.id).build;
     const slots = splitIntoSlots(en, word.en);
     const distractors = pickCardDistractors(word, slots, pool, 3);
+    const answer = slots.map((s) => s.text);
+    const hasFrequencyAdverb = answer.some((t) => FREQUENCY_ADVERBS.includes(t.toLowerCase()));
     return {
       type: "sentence_build",
       word,
       prompt: ko,
+      tip: hasFrequencyAdverb ? FREQUENCY_TIP : "",
       slots,
       sentence: en,
-      cards: shuffle([...slots.map((s) => s.text), ...distractors.map((w) => w.en)]),
-      answer: slots.map((s) => s.text),
+      cards: shuffle([...answer, ...distractors.map((w) => w.en)]),
+      answer,
+      acceptedAnswers: [answer, ...alts.map((alt) => splitIntoSlots(alt, word.en).map((s) => s.text))],
     };
   }
 
@@ -182,7 +192,9 @@ window.VocabApp = window.VocabApp || {};
       return String(userAnswer || "").trim().toLowerCase().replace(/\s+/g, " ") === question.answer;
     }
     if (question.type === "sentence_build") {
-      return Array.isArray(userAnswer) && userAnswer.join(" ") === question.answer.join(" ");
+      if (!Array.isArray(userAnswer)) return false;
+      const given = userAnswer.join(" ");
+      return question.acceptedAnswers.some((order) => order.join(" ") === given);
     }
     return userAnswer === question.answer;
   }
