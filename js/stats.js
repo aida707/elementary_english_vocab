@@ -20,6 +20,8 @@ window.VocabApp = window.VocabApp || {};
     word_choice: "단어 고르기",
     spelling_choice: "빈칸 철자",
     spelling_type: "직접 쓰기",
+    sentence_choice: "예문 빈칸",
+    sentence_build: "문장 만들기",
   };
 
   function h(tag, className, text) {
@@ -379,21 +381,22 @@ window.VocabApp = window.VocabApp || {};
 
   // ---------- 5. 우선 학습 단어 진행률 ----------
 
-  function renderPriority(box, priorityIds, progress, types, isMastered) {
+  // 단어마다 풀 수 있는 유형이 다르다(예문이 없는 단어는 기본 네 유형만).
+  function renderPriority(box, priorityIds, progress, typesForId, isMastered) {
     box.innerHTML = "";
     const ids = [...priorityIds];
     if (!ids.length) {
       box.appendChild(h("p", "viz-note", "우선 학습 단어가 없어요. 프로필 화면의 ⭐ 우선 학습 단어에서 정할 수 있어요."));
       return;
     }
-    const recs = ids.map((id) => progress[id] || {});
-    const started = recs.filter((r) => types.some((t) => r[t])).length;
-    const allTypes = recs.filter((r) => types.every((t) => r[t])).length;
-    const mastered = recs.filter((r) => types.every((t) => r[t] && isMastered(r[t]))).length;
+    const items = ids.map((id) => ({ rec: progress[id] || {}, types: typesForId(id) }));
+    const started = items.filter(({ rec, types }) => types.some((t) => rec[t])).length;
+    const allTypes = items.filter(({ rec, types }) => types.every((t) => rec[t])).length;
+    const mastered = items.filter(({ rec, types }) => types.every((t) => rec[t] && isMastered(rec[t]))).length;
     box.append(
       meter("시작한 단어", started, ids.length),
-      meter("네 가지 유형을 모두 풀어 본 단어", allTypes, ids.length),
-      meter("완전히 외운 단어 (네 유형 모두 레벨 7)", mastered, ids.length)
+      meter("모든 유형을 풀어 본 단어", allTypes, ids.length),
+      meter("완전히 외운 단어 (모든 유형 레벨 7)", mastered, ids.length)
     );
   }
 
@@ -443,7 +446,7 @@ window.VocabApp = window.VocabApp || {};
     renderForecast(document.getElementById("stats-forecast"), cards, today, ctx.dailyCap, ctx.dueDate);
     renderLevels(document.getElementById("stats-levels"), ctx.words, ctx.progress, ctx.types, ctx.maxLevel);
     renderAccuracy(document.getElementById("stats-accuracy-types"), ctx.words, ctx.progress, ctx.types);
-    renderPriority(document.getElementById("stats-priority"), ctx.priorityIds, ctx.progress, ctx.types, ctx.isMastered);
+    renderPriority(document.getElementById("stats-priority"), ctx.priorityIds, ctx.progress, ctx.typesForId, ctx.isMastered);
     renderTopWrong(document.getElementById("stats-top-wrong"), ctx.words, ctx.progress, ctx.types);
   }
 

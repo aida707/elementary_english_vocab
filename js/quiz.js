@@ -1,7 +1,14 @@
 window.VocabApp = window.VocabApp || {};
 
 (function () {
-  const QUESTION_TYPES = ["meaning_choice", "word_choice", "spelling_choice", "spelling_type"];
+  // 앞의 네 가지는 단어만 보는 기본 유형, 뒤의 두 가지는 예문 유형(예문이 있는 단어만).
+  const BASIC_TYPES = ["meaning_choice", "word_choice", "spelling_choice", "spelling_type"];
+  const SENTENCE_TYPES = ["sentence_choice", "sentence_build"];
+  const QUESTION_TYPES = [...BASIC_TYPES, ...SENTENCE_TYPES];
+  const SENTENCES = window.VocabApp.SENTENCES || new Map();
+
+  // 직접 추가한 단어처럼 예문이 없는 단어는 기본 유형만 낸다.
+  const typesFor = (word) => (SENTENCES.has(word.id) ? QUESTION_TYPES : BASIC_TYPES);
 
   function shuffle(arr) {
     const a = [...arr];
@@ -69,17 +76,113 @@ window.VocabApp = window.VocabApp || {};
     return { type: "spelling_type", word, prompt: word.ko, hint: word.hint, answer: word.en.toLowerCase() };
   }
 
+  // 예문에서 단어가 들어 있는 자리를 찾는다(대소문자 무시, "ice cream"처럼 띄어 쓴 단어도).
+  function findInSentence(sentence, wordEn) {
+    const pattern = wordEn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
+    const m = new RegExp(`(^|\\s)(${pattern})(?=$|\\s|[.,!?])`, "i").exec(sentence);
+    if (!m) return null;
+    const start = m.index + m[1].length;
+    return { start, end: start + m[2].length };
+  }
+
+  // 1) 예문 빈칸 고르기: 한글 뜻과 단어 자리가 빈칸인 영어 예문을 보고 알맞은 단어를 고른다.
+  // 오답 보기는 다른 객관식과 같이 정답과 뜻이 겹치는 단어를 빼고 고른다.
+  function buildSentenceChoice(word, pool) {
+    const { en, ko } = SENTENCES.get(word.id).choice;
+    const pos = findInSentence(en, word.en);
+    const distractors = sampleDistractors(pool, word, "en", 3);
+    return {
+      type: "sentence_choice",
+      word,
+      prompt: ko,
+      before: en.slice(0, pos.start),
+      blankText: en.slice(pos.start, pos.end),
+      after: en.slice(pos.end),
+      sentence: en,
+      options: shuffle([word, ...distractors].map((w) => w.en)),
+      answer: word.en,
+    };
+  }
+
+  // 예문을 카드 단위로 나눈다. 단어 뒤 쉼표·물음표 등은 카드에서 떼어 빈칸 뒤에 고정으로 보여 주고,
+  // 문장 끝 마침표만 떼어서 "Mr." 같은 단어의 점은 남긴다. "ice cream"처럼 띄어 쓴 단어는 카드 한 장.
+  function splitIntoSlots(sentence, wordEn) {
+    const pos = findInSentence(sentence, wordEn);
+    const pieces = [];
+    const pushWords = (text) => text.split(/\s+/).filter(Boolean).forEach((t) => pieces.push(t));
+    pushWords(sentence.slice(0, pos.start));
+    const rest = sentence.slice(pos.end);
+    const glued = rest.match(/^[.,!?]*/)[0];
+    pieces.push(sentence.slice(pos.start, pos.end) + glued);
+    pushWords(rest.slice(glued.length));
+    return pieces.map((piece, i) => {
+      const isLast = i === pieces.length - 1;
+      const m = piece.match(isLast ? /^(.*?)([.,!?]*)$/ : /^(.*?)([,!?]*)$/);
+      return { text: m[1], punct: m[2] };
+    });
+  }
+
+  // 카드 오답으로 쓰면 다른 문장이 되기 쉬운 짧은 기능어는 빼고, 3글자 이상인 단어에서 고른다.
+  const CARD_STOPWORDS = new Set(["a", "an", "the", "is", "am", "are", "was", "be", "to", "of", "in", "on", "at",
+    "and", "but", "or", "it", "this", "that", "my", "your", "he", "she", "we", "they", "you", "i", "me", "do", "not",
+    "too", "so", "very", "can", "will", "for", "with", "his", "her", "its", "our", "their", "all", "some", "any", "no"]);
+
+  // 철자가 비슷한 단어(앞 두 글자가 같은 단어) 하나와 무작위 단어 둘을 섞는다.
+  // 정답 단어나 예문 속 다른 단어와 뜻이 겹치는 단어, 예문에 이미 있는 단어는 넣지 않는다.
+  function pickCardDistractors(word, slots, pool, count) {
+    const inSentence = new Set(slots.map((s) => s.text.toLowerCase()));
+    const sentenceWords = slots.map((s) => pool.find((w) => w.id === s.text.toLowerCase())).filter(Boolean);
+    const ok = (w) =>
+      w.en.length >= 3 &&
+      !/\s/.test(w.en) &&
+      !CARD_STOPWORDS.has(w.id) &&
+      !inSentence.has(w.id) &&
+      !sharesMeaning(word, w) &&
+      !sentenceWords.some((s) => sharesMeaning(s, w));
+    const candidates = shuffle(pool).filter(ok);
+    const prefix = word.id.slice(0, 2);
+    const similar = candidates.find((w) => w.id !== word.id && w.id.startsWith(prefix));
+    const picked = similar ? [similar] : [];
+    for (const w of candidates) {
+      if (picked.length >= count) break;
+      if (!picked.includes(w)) picked.push(w);
+    }
+    return picked;
+  }
+
+  // 2) 단어 카드로 문장 만들기: 한글 뜻을 보고, 영어 문장의 모든 빈칸을 카드로 순서대로 채운다.
+  function buildSentenceBuild(word, pool) {
+    const { en, ko } = SENTENCES.get(word.id).build;
+    const slots = splitIntoSlots(en, word.en);
+    const distractors = pickCardDistractors(word, slots, pool, 3);
+    return {
+      type: "sentence_build",
+      word,
+      prompt: ko,
+      slots,
+      sentence: en,
+      cards: shuffle([...slots.map((s) => s.text), ...distractors.map((w) => w.en)]),
+      answer: slots.map((s) => s.text),
+    };
+  }
+
   function buildQuestion(word, pool, forceType) {
-    const type = forceType || QUESTION_TYPES[Math.floor(Math.random() * QUESTION_TYPES.length)];
+    const types = typesFor(word);
+    const type = forceType && types.includes(forceType) ? forceType : types[Math.floor(Math.random() * types.length)];
     if (type === "meaning_choice") return buildMeaningChoice(word, pool);
     if (type === "word_choice") return buildWordChoice(word, pool);
     if (type === "spelling_choice") return buildSpellingChoice(word);
+    if (type === "sentence_choice") return buildSentenceChoice(word, pool);
+    if (type === "sentence_build") return buildSentenceBuild(word, pool);
     return buildSpellingType(word);
   }
 
   function checkAnswer(question, userAnswer) {
     if (question.type === "spelling_type") {
       return String(userAnswer || "").trim().toLowerCase().replace(/\s+/g, " ") === question.answer;
+    }
+    if (question.type === "sentence_build") {
+      return Array.isArray(userAnswer) && userAnswer.join(" ") === question.answer.join(" ");
     }
     return userAnswer === question.answer;
   }
@@ -127,5 +230,14 @@ window.VocabApp = window.VocabApp || {};
     window.speechSynthesis.speak(utter);
   }
 
-  window.VocabApp.quiz = { shuffle, buildQuestion, checkAnswer, findSameMeaningWord, speak, QUESTION_TYPES };
+  window.VocabApp.quiz = {
+    shuffle,
+    buildQuestion,
+    checkAnswer,
+    findSameMeaningWord,
+    speak,
+    typesFor,
+    QUESTION_TYPES,
+    BASIC_TYPES,
+  };
 })();

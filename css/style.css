@@ -484,6 +484,74 @@ body.quiz-mode .app-header { padding: 12px 4px; }
 .option-btn.wrong { background: #fdeaef; border-color: var(--wrong); color: #c2185b; }
 .option-btn:disabled { cursor: default; }
 
+/* 예문 문제: 한글 뜻 + 빈칸이 있는 영어 문장 */
+.quiz-sentence-meaning {
+  font-size: calc(1.15rem * var(--fit));
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.quiz-sentence {
+  font-size: calc(1.45rem * var(--fit));
+  font-weight: 800;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.sentence-blank {
+  display: inline-block;
+  min-width: 3.5em;
+  border-bottom: 3px solid var(--primary);
+  line-height: 1.2;
+}
+.sentence-blank.filled-letter { min-width: 0; border-bottom-color: transparent; }
+
+/* 단어 카드로 문장 만들기 */
+.build-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: calc(8px * var(--fit)) calc(6px * var(--fit));
+}
+.build-slot-wrap { display: inline-flex; align-items: flex-end; }
+.build-slot {
+  min-width: calc(3em * var(--fit));
+  min-height: calc(1.9em * var(--fit));
+  padding: 2px calc(8px * var(--fit));
+  border: none;
+  border-bottom: 3px solid #ccc;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+}
+.build-slot.filled { background: #fff1e8; border-bottom-color: var(--primary); }
+.build-slot.correct { background: #e3f7e5; border-bottom-color: var(--correct); color: #2e7d32; }
+.build-slot.wrong { background: #fdeaef; border-bottom-color: var(--wrong); color: #c2185b; }
+.build-slot:disabled { cursor: default; }
+.build-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(8px * var(--fit));
+}
+.build-card {
+  padding: calc(10px * var(--fit)) calc(14px * var(--fit));
+  border-radius: 12px;
+  border: 2px solid #eee;
+  background: #fbfbfb;
+  font-size: calc(1.05rem * var(--fit));
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+.build-card:active { transform: scale(0.97); }
+.build-card.used { visibility: hidden; }
+.build-check { flex: 0 0 auto; align-self: center; min-width: 50%; padding: calc(12px * var(--fit)) 16px; }
+.build-check:disabled { opacity: 0.45; cursor: default; }
+
 /* 입력칸 70% : 확인 버튼 30%. flex-basis를 0으로 둬야 input의 기본 너비 때문에
    입력칸이 버튼 자리를 밀어내지 않는다. */
 .type-input {

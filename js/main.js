@@ -2,7 +2,8 @@ const BASE_WORDS = window.VocabApp.WORDS;
 const BASE_WORDS_BY_ID = new Map(BASE_WORDS.map((w) => [w.id, w]));
 const store = window.VocabApp.store;
 const { newCard, recordAnswer, isDue, dueDate, isWeekend, isMastered, INTERVAL_DAYS } = window.VocabApp.srs;
-const { buildQuestion, checkAnswer, findSameMeaningWord, shuffle, speak, QUESTION_TYPES } = window.VocabApp.quiz;
+const { buildQuestion, checkAnswer, findSameMeaningWord, shuffle, speak, typesFor, QUESTION_TYPES, BASIC_TYPES } =
+  window.VocabApp.quiz;
 
 const FREE_PRACTICE_SIZE = 15;
 const NEW_WORDS_PER_DAY = 20;
@@ -15,6 +16,8 @@ const TYPE_LABEL = {
   word_choice: "뜻을 보고 단어를 고르세요",
   spelling_choice: "빈칸에 알맞은 철자를 고르세요",
   spelling_type: "뜻에 맞는 단어를 써 보세요",
+  sentence_choice: "빈칸에 알맞은 단어를 고르세요",
+  sentence_build: "단어 카드로 문장을 완성하세요",
 };
 
 const el = (id) => document.getElementById(id);
@@ -170,7 +173,7 @@ function computeDueItems() {
   state.words.forEach((w) => {
     const rec = state.progress[w.id];
     if (!rec) return;
-    QUESTION_TYPES.forEach((type) => {
+    typesFor(w).forEach((type) => {
       const card = rec[type];
       if (card && isDue(card)) items.push({ word: w, type, next: dueDate(card), level: card.level });
     });
@@ -179,8 +182,9 @@ function computeDueItems() {
 }
 
 // 아직 한 번도 안 푼 (단어, 문제유형) 쌍의 후보를 두 갈래로 나눈다.
-// - fresh: 처음 보는 단어. 네 유형 중 하나를 무작위로 골라 첫 문제로 낸다.
+// - fresh: 처음 보는 단어. 기본 네 유형 중 하나를 무작위로 골라 첫 문제로 낸다.
 // - expand: 이미 배운 단어의 아직 안 푼 유형. 오늘 이미 푼 단어는 빼서 다음 날부터 나오게 한다.
+//   예문 유형은 그 단어를 기본 유형에서 한 번이라도 맞힌 뒤에만 낸다(모르는 단어를 문장으로 처음 만나지 않게).
 // 두 갈래 모두 사용자가 정한 우선 학습 단어가 먼저, 나머지는 무작위 순서다.
 function computeNewCandidates() {
   const today = store.todayStr();
@@ -192,12 +196,14 @@ function computeNewCandidates() {
     const isPriority = state.priorityIds.has(w.id);
     const rec = state.progress[w.id];
     if (!rec) {
-      const pair = { word: w, type: QUESTION_TYPES[Math.floor(Math.random() * QUESTION_TYPES.length)] };
+      const pair = { word: w, type: BASIC_TYPES[Math.floor(Math.random() * BASIC_TYPES.length)] };
       (isPriority ? priorityFresh : otherFresh).push(pair);
       return;
     }
     if (Object.values(rec).some((card) => card && card.lastSeen === today)) return;
-    QUESTION_TYPES.forEach((type) => {
+    const knowsWord = BASIC_TYPES.some((t) => (rec[t]?.correct || 0) > 0);
+    const types = knowsWord ? typesFor(w) : BASIC_TYPES;
+    types.forEach((type) => {
       if (!rec[type]) (isPriority ? priorityExpand : otherExpand).push({ word: w, type });
     });
   });
@@ -249,8 +255,9 @@ function pickReviews(dueItems, newCount) {
 
 function isWordMastered(wordId) {
   const rec = state.progress[wordId];
-  if (!rec) return false;
-  return QUESTION_TYPES.every((t) => rec[t] && isMastered(rec[t]));
+  const word = state.wordsById.get(wordId);
+  if (!rec || !word) return false;
+  return typesFor(word).every((t) => rec[t] && isMastered(rec[t]));
 }
 
 function renderDashboard() {
@@ -312,6 +319,7 @@ function renderStats() {
     stats: state.stats,
     priorityIds: state.priorityIds,
     types: QUESTION_TYPES,
+    typesForId: (id) => (state.wordsById.has(id) ? typesFor(state.wordsById.get(id)) : BASIC_TYPES),
     maxLevel: INTERVAL_DAYS.length - 1,
     dailyCap: MAX_SESSION_SIZE,
     dueDate,
@@ -333,7 +341,10 @@ function buildStudyItems() {
 function buildFreePracticeItems() {
   return shuffle(state.words)
     .slice(0, FREE_PRACTICE_SIZE)
-    .map((w) => ({ word: w, type: QUESTION_TYPES[Math.floor(Math.random() * QUESTION_TYPES.length)] }));
+    .map((w) => {
+      const types = typesFor(w);
+      return { word: w, type: types[Math.floor(Math.random() * types.length)] };
+    });
 }
 
 // 오늘 학습을 마친 뒤 밀린 복습을 더 풀고 싶을 때: 새 단어 없이 복습만 30개씩(오래 밀린 것부터 고르고 순서는 섞는다)
@@ -437,9 +448,96 @@ function renderQuestion() {
     wrap.appendChild(submit);
     card.appendChild(wrap);
     setTimeout(() => input.focus(), 50);
+  } else if (q.type === "sentence_choice") {
+    card.appendChild(makeSentenceMeaning(q.prompt));
+    const sentence = document.createElement("div");
+    sentence.className = "quiz-sentence";
+    const blank = document.createElement("span");
+    blank.className = "sentence-blank";
+    blank.textContent = " ";
+    sentence.append(q.before, blank, q.after);
+    card.appendChild(sentence);
+    card.appendChild(makeOptionsGrid(q.options, (val, btn) => handleAnswer(q, val, btn)));
+  } else if (q.type === "sentence_build") {
+    card.appendChild(makeSentenceMeaning(q.prompt));
+    renderSentenceBuild(card, q);
   }
 
   fitToBox(card);
+}
+
+function makeSentenceMeaning(text) {
+  const meaning = document.createElement("div");
+  meaning.className = "quiz-sentence-meaning";
+  meaning.textContent = text;
+  return meaning;
+}
+
+// 단어 카드로 문장 만들기. 카드를 누르면 비어 있는 가장 앞 칸에 들어가고, 채워진 칸을 누르면
+// 그 단어가 빠져서 카드가 다시 살아난다. 모든 칸이 차면 확인 버튼으로 채점한다.
+function renderSentenceBuild(card, q) {
+  const filled = q.slots.map(() => null); // 칸마다 들어간 카드 번호
+  const line = document.createElement("div");
+  line.className = "quiz-sentence build-line";
+  const slotEls = q.slots.map((slot, i) => {
+    const wrap = document.createElement("span");
+    wrap.className = "build-slot-wrap";
+    const btn = document.createElement("button");
+    btn.className = "build-slot";
+    btn.addEventListener("click", () => {
+      if (state.answered || filled[i] === null) return;
+      filled[i] = null;
+      update();
+    });
+    wrap.appendChild(btn);
+    if (slot.punct) wrap.append(slot.punct);
+    line.appendChild(wrap);
+    return btn;
+  });
+  card.appendChild(line);
+
+  const cardsBox = document.createElement("div");
+  cardsBox.className = "build-cards";
+  const cardEls = q.cards.map((text, ci) => {
+    const btn = document.createElement("button");
+    btn.className = "build-card";
+    btn.textContent = text;
+    btn.addEventListener("click", () => {
+      if (state.answered) return;
+      const empty = filled.indexOf(null);
+      if (empty === -1 || filled.includes(ci)) return;
+      filled[empty] = ci;
+      update();
+    });
+    cardsBox.appendChild(btn);
+    return btn;
+  });
+  card.appendChild(cardsBox);
+
+  const check = document.createElement("button");
+  check.className = "primary-btn build-check";
+  check.textContent = "확인";
+  check.addEventListener("click", () => {
+    if (filled.includes(null)) return;
+    handleAnswer(q, filled.map((ci) => q.cards[ci]), check);
+  });
+  card.appendChild(check);
+
+  function update() {
+    slotEls.forEach((btn, i) => {
+      const ci = filled[i];
+      btn.textContent = ci === null ? "" : q.cards[ci];
+      btn.classList.toggle("filled", ci !== null);
+    });
+    cardEls.forEach((btn, ci) => {
+      const used = filled.includes(ci);
+      btn.classList.toggle("used", used);
+      btn.disabled = used;
+    });
+    check.disabled = filled.includes(null);
+    fitToBox(card);
+  }
+  update();
 }
 
 // 내용이 상자를 넘치면 --fit 비율을 조금씩 줄여서(글자·여백이 함께 작아짐) 상자 안에 맞춘다.
@@ -530,6 +628,15 @@ function handleAnswer(question, value, sourceEl) {
   if (question.type === "spelling_type") {
     sourceEl.classList.add(correct ? "correct" : "wrong");
     sourceEl.disabled = true;
+  } else if (question.type === "sentence_build") {
+    // 칸마다 맞은 칸은 초록, 틀린 칸은 빨강으로 표시한다.
+    const card = el("quiz-card");
+    card.querySelectorAll(".build-slot").forEach((slot, i) => {
+      slot.disabled = true;
+      slot.classList.add(value[i] === question.answer[i] ? "correct" : "wrong");
+    });
+    card.querySelectorAll(".build-card").forEach((btn) => (btn.disabled = true));
+    sourceEl.disabled = true;
   } else {
     const grid = sourceEl.parentElement;
     [...grid.children].forEach((btn) => {
@@ -539,17 +646,26 @@ function handleAnswer(question, value, sourceEl) {
     });
   }
   if (question.type === "spelling_choice" && correct) fillBlank(question);
+  if (question.type === "sentence_choice" && correct) fillSentenceBlank(question);
 
   const feedback = el("quiz-feedback");
   feedback.classList.remove("correct", "wrong", "notice");
   feedback.classList.add(correct ? "correct" : "wrong");
-  feedback.textContent = correct
-    ? "정답이에요! 잘했어요 🎉"
-    : `아쉬워요! 정답은 "${question.answer}" 예요`;
+  const shownAnswer = question.type === "sentence_build" ? question.sentence : question.answer;
+  feedback.textContent = correct ? "정답이에요! 잘했어요 🎉" : `아쉬워요! 정답은 "${shownAnswer}" 예요`;
   fitToBox(feedback, 0.6);
 
-  speak(question.word.en);
+  // 예문 문제는 문장 전체를 읽어 준다.
+  speak(question.sentence || question.word.en);
   el("btn-next").disabled = false;
+}
+
+// 예문 빈칸을 맞히면 빈칸에 단어를 채워 문장 전체를 보여 준다.
+function fillSentenceBlank(question) {
+  const blank = el("quiz-card").querySelector(".sentence-blank");
+  if (!blank) return;
+  blank.textContent = question.blankText;
+  blank.classList.add("filled-letter");
 }
 
 // 빈칸 철자를 맞히면 빈칸을 채워 단어 전체를 보여 준다. 채운 글자는 색으로 표시한다.
