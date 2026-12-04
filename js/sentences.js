@@ -1116,7 +1116,7 @@ window.VocabApp.SENTENCES = new Map(
     ["boring", "This TV show is boring.", "이 TV 프로그램은 지루해요.", "The class was boring.", "수업이 지루했어요."],
     ["brilliant", "That is a brilliant idea!", "그거 정말 멋진 생각이다!", "You are brilliant.", "너는 정말 대단해."],
     ["building", "That building is very tall.", "저 건물은 아주 높아요.", "The building is new.", "그 건물은 새것이에요."],
-    ["bus station", "Let's meet at the bus station.", "버스 터미널에서 만나자.", "The bus station is busy.", "버스 터미널이 붐벼요."],
+    ["bus station", "Let's meet at the bus station.", "버스 정류장에서 만나자.", "The bus station is busy.", "버스 정류장이 붐벼요."],
     ["bus stop", "I wait for the bus at the bus stop.", "나는 버스 정류장에서 버스를 기다려요.", "The bus stop is near.", "버스 정류장이 가까워요."],
     ["cage", "The bird is in a cage.", "새가 새장 안에 있어요.", "Open the cage.", "새장을 여세요."],
     ["careful", "Be careful with the knife.", "칼 조심하세요.", "Be careful on the stairs.", "계단에서 조심하세요."],
