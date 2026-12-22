@@ -1,0 +1,768 @@
+# AST Reading Key Easy 1~3 단어 목록에서 나온 단어 중 앱 단어장(js/words.js)에 넣지 않은 후보
+# 출처: new_words 폴더의 AST_Reading_Key_Easy1~3_Word_List.pdf (글자 인식(OCR)으로 추출해서 철자가 틀린 것이 섞여 있을 수 있어요)
+# 미국 사회·과학 교과 어휘가 많아 초등 수준을 넘는 단어는 이번에 넣지 않았어요. 초등 수준 단어 219개는 이미 단어장에 추가했어요.
+# 앱에서는 쓰이지 않는 참고용 파일이에요.
+
+## 한 단어 (448개)
+abbreviate
+abbreviation
+abdomen
+able
+absorb
+abstract
+adapt
+addend
+addition
+adjective
+admit
+adobe
+advanced
+adverb
+advise
+affect
+algae
+alligator
+although
+amount
+amphibian
+ancestor
+ancient
+angelfish
+announce
+antennae
+antiwar
+apostrophe
+appearance
+appliance
+arrest
+artwork
+ash
+attend
+attract
+autobiography
+avenue
+barely
+believer
+beneath
+biography
+born
+bow
+brake
+brighten
+burst
+calculate
+canvas
+capitalization
+capitalize
+capitol
+capture
+caribou
+caring
+cause
+cellist
+charcoal
+chemical
+circulate
+circulatory
+citizen
+citizenship
+civilization
+clam
+clarinetist
+closely
+closest
+closing
+coal
+cod
+coldest
+combination
+combine
+comma
+commonly
+communicate
+compose
+composer
+concerto
+conduct
+conductor
+cone
+congressman
+conserve
+construct
+consume
+contain
+contraction
+core
+craftwork
+crust
+current
+curved
+custom
+cylinder
+dam
+daylight
+deaf
+declaration
+declare
+decrease
+deeper
+degree
+democracy
+determine
+develop
+devote
+diagonal
+digest
+digestive
+digit
+dime
+directly
+dislike
+dividend
+division
+divisor
+dome
+eardrum
+easel
+easiest
+education
+elect
+election
+emperor
+empire
+endangered
+enormous
+entire
+environment
+equals
+erupt
+especially
+establish
+even
+eventually
+exist
+expression
+extremely
+fable
+factor
+fairly
+fairness
+fascinated
+feature
+fertilize
+fiction
+figure
+fin
+flatfish
+flutist
+follower
+following
+force
+friction
+fuel
+function
+furious
+genius
+germinate
+giant
+gill
+gills
+glow
+goddess
+goods
+government
+governor
+grammar
+grasshopper
+grassland
+gravity
+greatest
+growth
+guarantee
+habitat
+half-dollar
+hare
+harm
+harmony
+harsh
+hearing
+helpless
+holy
+homeless
+honor
+horizontal
+hourly
+improve
+improvise
+incredible
+independence
+indicate
+intersect
+intestine
+involve
+jazz
+laboratory
+landform
+landscape
+largest
+launch
+lava
+layer
+least
+less
+lighthearted
+limit
+link
+lit
+liver
+living
+local
+location
+longhouse
+loom
+loudness
+loyal
+loyalty
+lunar
+lungs
+lyrics
+mackerel
+magma
+magnetized
+major
+manage
+mantle
+maple
+marvelous
+mass
+material
+mature
+meanwhile
+medium-sized
+melted
+mental
+modern-day
+monument
+moral
+mostly
+motion
+multiplication
+muscular
+mysterious
+myth
+needs
+nervous
+nickel
+nonfiction
+nonliving
+nonviolence
+northern
+noun
+nutrient
+omit
+one-digit
+onto
+opera
+orbit
+organ
+organist
+others
+outermost
+outlet
+outstanding
+own
+oxygen
+parents
+particular
+path
+patriotic
+pave
+per
+period
+phase
+phonograph
+phrase
+physical
+physically
+pitch
+plain
+plankton
+pleasant
+pluck
+plug
+plural
+pole
+poorly
+population
+portrait
+position
+pottery
+powerful
+preposition
+primary
+printmaker
+professional
+professor
+prohibit
+pronoun
+proper
+prophet
+proverb
+provide
+pump
+punctuation
+punish
+quarter
+quotient
+rapper
+react
+realistic
+reality
+realize
+rectangle
+reflect
+regular
+release
+religion
+religious
+rely
+remain
+repel
+replace
+represent
+reproduce
+reproduction
+require
+resemble
+resource
+respiratory
+responsibility
+responsible
+reuse
+rhyme
+riches
+rotate
+rotation
+rub
+rural
+salamander
+salty
+satellite
+scale
+scenery
+scorpion
+sculptor
+secondary
+seedling
+self-portrait
+settlement
+shellfish
+shelter
+shiver
+shorten
+similar
+similarity
+singular
+siren
+situated
+skeletal
+sketch
+slave
+slightly
+snorkeling
+solid
+soloist
+southern
+speaker
+species
+sphere
+spiny
+spiral
+sprout
+stage
+state
+steel
+stem
+stinger
+storyteller
+strictly
+stringed
+stripe
+subtract
+subtraction
+suburb
+suburban
+successful
+sum
+supply
+suppose
+surface
+surround
+swordfish
+symbolize
+symphony
+system
+tadpole
+technology
+tepee
+thermometer
+thickest
+thorax
+though
+three-digit
+throughout
+tilt
+tilted
+titan
+transportation
+treat
+tribe
+trick-or-treat
+trombonist
+tropical
+truly
+trumpeter
+tundra
+tune
+two-digit
+underclothes
+unfortunate
+unit
+urban
+value
+various
+verb
+vertex
+vertical
+vibrate
+vibration
+violent
+violinist
+vivid
+warlike
+warmest
+watercolor
+wavy
+well-known
+while
+wisdom
+words
+worship
+worth
+writing
+yell
+zigzag
+
+## 구문
+show respect
+math problem
+one another
+each other
+live with
+have a picnic
+play baseball
+police station
+fire station
+would like
+care for
+national holiday
+year after year
+get together
+stand for
+bald eagle
+national flag
+maple leaf
+work with
+capital city
+state capital
+make laws
+be broken
+be covered with
+flow into
+grow into
+get bigger
+grow bigger
+polar bear
+salt water
+undersea life
+fresh water
+daily life
+weather vane
+rain gauge
+find out
+four seasons
+change with
+get warmer
+get cooler
+fall off
+night sky
+move around
+far away
+spin around
+turn away
+get dark
+change into
+water vapor
+turn back
+turn into
+hold up
+skeletal system
+muscular system
+respiratory system
+move through
+circulatory system
+be made up of
+blood vessel
+digestive system
+break down
+flat shape
+plane figure
+solid shape
+solid figure
+look around
+flat surface
+be formed
+higher than
+count by tens
+count backward
+ordinal number
+except for
+for example
+number line
+greater than
+less than
+punctuation mark
+capital letter
+question mark
+exclamation point
+friendly letter
+stay at
+summer vacation
+prepare for
+still life
+oil paint
+finger paint
+musical instrument
+string instrument
+percussion instrument
+woodwind instrument
+brass instrument
+keyboard instrument
+make sure
+do one's job
+at the right time
+classical music
+pop music
+look after
+with respect
+apartment building
+department store
+vote for
+provide for
+prevent from
+in harmony
+give a speech
+earn money
+get paid
+for free
+assist in
+take care of
+homeless shelter
+food bank
+be in trouble
+look like
+map key
+compass rose
+point out
+be marked with
+straight down
+natural resources
+in the future
+use less
+turn off
+brush one's teeth
+recycling bin
+again and again
+one's own
+living thing
+nonliving thing
+below freezing
+stay warm
+life cycle
+bean plant
+grow down
+spread out
+in common
+give birth
+lay eggs
+covered with
+body part
+grow older
+get ready
+food chain
+plant eater
+meat eater
+hunted by
+life form
+killer whale
+great white shark
+solar system
+made up of
+sun's rays
+away from
+take away
+paper bill
+hour hand
+minute hand
+take a look
+part of speech
+fairy tale
+actual event
+show off
+pretend to
+call out
+primary color
+secondary color
+write music
+settle down
+motion picture
+light bulb
+electric wire
+run for
+election day
+located in
+tropical bird
+wide variety
+cut down
+natural resource
+dig in the ground
+blue whale
+loggerhead turtle
+national park
+holy book
+come back to life
+look for
+disagree with
+melted rock
+outer core
+inner core
+seem to
+new moon
+first quarter
+full moon
+last quarter
+outer space
+space program
+lunar mission
+electric current
+fossil fuel
+air pollution
+air conditioner
+ride a bike
+paper clip
+rubber band
+compass needle
+credit card
+make sound
+sound wave
+per second
+speed of sound
+fire alarm
+smoke detector
+nervous system
+the five senses
+sense organ
+optic nerve
+word problem
+figure out
+addition problem
+number sentence
+subtraction problem
+left over
+operation sign
+put together
+place value
+hundreds place
+tens place
+ones place
+equal group
+multiple times
+one by one
+skip count
+multiplication table
+feel sorry for
+set free
+common noun
+proper noun
+elementary school
+small letter
+singular noun
+plural noun
+common saying
+pass down
+oral tradition
+realistic art
+abstract art
+piece of music
+choral music
+folk song
+national anthem
+feel proud
+rock music
+
+## 고유명사·지명·행사 이름
+Martin Luther King Jr. Day
+Memorial Day
+Veterans Day
+Independence Day
+Labor Day
+Mother's Day
+Valentine's Day
+Halloween
+Thanksgiving
+Liberty Bell
+Statue of Liberty
+New York Harbor
+Uncle Sam
+Stars and Stripes
+White House
+Capitol
+Supreme Court
+Washington Monument
+Asia
+Africa
+Australia
+Europe
+Antarctica
+North America
+South America
+Atlantic Ocean
+Pacific Ocean
+Indian Ocean
+Arctic Ocean
+Antarctic Ocean
+Aesop's Fables
+Nobel Peace Prize
+Civil Rights Act
+Native American
+Presidents' Day
+Civil War
+Caribbean Sea
+California condor
+Bengal tiger
+Christmas
+Easter
+Ramadan
+Mayflower
+Hawaiian Islands
+Soviet Union
+Mercury
+Venus
+Mars
+Jupiter
+Saturn
+Uranus
+Neptune
+Mount Everest
+Greek mythology
+Roman mythology

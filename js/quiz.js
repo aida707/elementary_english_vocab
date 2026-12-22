@@ -136,7 +136,9 @@ window.VocabApp = window.VocabApp || {};
   // 카드 오답으로 쓰면 다른 문장이 되기 쉬운 짧은 기능어는 빼고, 3글자 이상인 단어에서 고른다.
   const CARD_STOPWORDS = new Set(["a", "an", "the", "is", "am", "are", "was", "be", "to", "of", "in", "on", "at",
     "and", "but", "or", "it", "this", "that", "my", "your", "he", "she", "we", "they", "you", "i", "me", "do", "not",
-    "too", "so", "very", "can", "will", "for", "with", "his", "her", "its", "our", "their", "all", "some", "any", "no"]);
+    "too", "so", "very", "can", "will", "for", "with", "his", "her", "its", "our", "their", "all", "some", "any", "no",
+    "him", "them", "us", "mine", "yours", "hers", "ours", "theirs", "myself", "yourself", "yourselves", "himself",
+    "herself", "itself", "ourselves", "themselves"]);
 
   // 철자가 비슷한 단어(앞 두 글자가 같은 단어) 하나와 무작위 단어 둘을 섞는다.
   // 정답 단어나 예문 속 다른 단어와 뜻이 겹치는 단어, 예문에 이미 있는 단어는 넣지 않는다.
