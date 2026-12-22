@@ -1344,3 +1344,16 @@ window.VocabApp.WORDS = [
     if (MEANING_HINTS[w.id]) w.hint = MEANING_HINTS[w.id];
   });
 }
+
+// 하이픈(-)이나 띄어쓰기를 넣어도 빼도 맞는 단어. 쓰기 문제에서 하이픈·띄어쓰기 유무와 상관없이
+// 정답으로 인정한다(e-book = ebook = e book). 이런 단어를 새로 추가하면 여기에도 넣는다.
+// twenty-first 같은 서수처럼 하이픈이 꼭 있어야 하는 단어는 넣지 않는다.
+// 하이픈·띄어쓰기만으로는 같아지지 않는 다른 철자(alright = all right)는 ALTERNATE_SPELLINGS에 적는다.
+{
+  const FLEXIBLE_JOIN = new Set(["e-book", "grown-up", "email", "xmas", "stomachache", "alright"]);
+  const ALTERNATE_SPELLINGS = { alright: ["all right"] };
+  window.VocabApp.WORDS.forEach((w) => {
+    if (FLEXIBLE_JOIN.has(w.id)) w.flexibleJoin = true;
+    if (ALTERNATE_SPELLINGS[w.id]) w.altSpellings = ALTERNATE_SPELLINGS[w.id];
+  });
+}

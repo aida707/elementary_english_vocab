@@ -76,6 +76,17 @@ window.VocabApp = window.VocabApp || {};
     return { type: "spelling_type", word, prompt: word.ko, hint: word.hint, answer: word.en.toLowerCase() };
   }
 
+  const normalizeTyped = (text) => String(text || "").trim().toLowerCase().replace(/\s+/g, " ");
+  // e-book처럼 하이픈·띄어쓰기를 넣어도 빼도 맞는 단어(words.js의 FLEXIBLE_JOIN)는 둘 다 지우고 비교하고,
+  // alright = all right처럼 따로 적어 둔 다른 철자(altSpellings)도 정답으로 받는다.
+  const withoutJoins = (text) => text.replace(/[-\s]/g, "");
+
+  function isCorrectSpelling(question, typed) {
+    const spellings = [question.answer, ...(question.word.altSpellings || [])];
+    const same = question.word.flexibleJoin ? (a, b) => withoutJoins(a) === withoutJoins(b) : (a, b) => a === b;
+    return spellings.some((s) => same(typed, s));
+  }
+
   // 예문에서 단어가 들어 있는 자리를 찾는다(대소문자 무시, "ice cream"처럼 띄어 쓴 단어도).
   function findInSentence(sentence, wordEn) {
     const pattern = wordEn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
@@ -189,7 +200,7 @@ window.VocabApp = window.VocabApp || {};
 
   function checkAnswer(question, userAnswer) {
     if (question.type === "spelling_type") {
-      return String(userAnswer || "").trim().toLowerCase().replace(/\s+/g, " ") === question.answer;
+      return isCorrectSpelling(question, normalizeTyped(userAnswer));
     }
     if (question.type === "sentence_build") {
       if (!Array.isArray(userAnswer)) return false;
@@ -204,8 +215,8 @@ window.VocabApp = window.VocabApp || {};
   // 이런 답은 틀림으로 치지 않고 다시 쓰게 한다.
   function findSameMeaningWord(question, userAnswer, pool) {
     if (question.type !== "spelling_type") return null;
-    const typed = String(userAnswer || "").trim().toLowerCase().replace(/\s+/g, " ");
-    if (!typed || typed === question.answer) return null;
+    const typed = normalizeTyped(userAnswer);
+    if (!typed || isCorrectSpelling(question, typed)) return null;
     const candidates = [...pool, ...(window.VocabApp.ACCEPTED_WORDS || [])].filter((w) => w.id === typed);
     return candidates.find((w) => sharesMeaning(question.word, w)) || null;
   }
